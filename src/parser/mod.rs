@@ -1,1 +1,1 @@
-pub mod go_parser;
+pub mod parser;

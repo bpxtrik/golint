@@ -1,0 +1,16 @@
+use tree_sitter::{Tree};
+
+use crate::diagnostics::Diagnostic;
+
+pub trait Rule {
+    fn name(&self) -> &'static str;
+
+    fn check(
+        &self,
+        tree: &Tree,
+        source_code: &str,
+        file: &str,
+    ) -> Vec<Diagnostic>;
+}
+
+pub mod empty_block;

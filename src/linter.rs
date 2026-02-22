@@ -4,6 +4,7 @@ use crate::rules::empty_block::EmptyBlock;
 use crate::rules::Rule;
 use crate::rules::ignored_error::IgnoredError;
 use crate::rules::unreachable_code::UnreachableCode;
+use crate::rules::unused_variable::UnusedVariable;
 use tree_sitter::Tree;
 
 pub struct Linter {
@@ -18,6 +19,7 @@ impl Linter {
                 Box::new(DeferInLoop),
                 Box::new(UnreachableCode),
                 Box::new(IgnoredError),
+                Box::new(UnusedVariable),
             ],
         }
     }

@@ -2,6 +2,7 @@ use crate::diagnostics::Diagnostic;
 use crate::rules::defer::DeferInLoop;
 use crate::rules::empty_block::EmptyBlock;
 use crate::rules::Rule;
+use crate::rules::unreachable_code::UnreachableCode;
 use tree_sitter::Tree;
 
 pub struct Linter {
@@ -14,6 +15,7 @@ impl Linter {
             rules: vec![
                 Box::new(EmptyBlock),
                 Box::new(DeferInLoop),
+                Box::new(UnreachableCode),
             ],
         }
     }

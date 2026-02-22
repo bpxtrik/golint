@@ -15,3 +15,4 @@ pub trait Rule {
 
 pub mod empty_block;
 pub mod defer;
+pub mod unreachable_code;

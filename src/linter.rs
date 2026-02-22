@@ -1,4 +1,5 @@
 use crate::diagnostics::Diagnostic;
+use crate::rules::defer::DeferInLoop;
 use crate::rules::empty_block::EmptyBlock;
 use crate::rules::Rule;
 use tree_sitter::Tree;
@@ -12,6 +13,7 @@ impl Linter {
         Self {
             rules: vec![
                 Box::new(EmptyBlock),
+                Box::new(DeferInLoop),
             ],
         }
     }

@@ -18,3 +18,4 @@ pub mod defer;
 pub mod unreachable_code;
 pub mod ignored_error;
 pub mod unused_variable;
+pub mod imports;

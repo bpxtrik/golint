@@ -3,6 +3,7 @@ use crate::rules::defer::DeferInLoop;
 use crate::rules::empty_block::EmptyBlock;
 use crate::rules::Rule;
 use crate::rules::ignored_error::IgnoredError;
+use crate::rules::imports::ImportRules;
 use crate::rules::unreachable_code::UnreachableCode;
 use crate::rules::unused_variable::UnusedVariable;
 use tree_sitter::Tree;
@@ -20,6 +21,7 @@ impl Linter {
                 Box::new(UnreachableCode),
                 Box::new(IgnoredError),
                 Box::new(UnusedVariable),
+                Box::new(ImportRules),
             ],
         }
     }

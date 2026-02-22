@@ -2,12 +2,8 @@ package main
 
 import "fmt"
 
-func test() {
-    return;
-    fmt.Println("hello")
-	i := 5
-	for i < 5 {
-		continue
-		i--
-	}
+func main() {
+    for i := 0; i < 10; i++ {
+        defer fmt.Println(i)
+    }
 }

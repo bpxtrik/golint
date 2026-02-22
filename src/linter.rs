@@ -2,6 +2,7 @@ use crate::diagnostics::Diagnostic;
 use crate::rules::defer::DeferInLoop;
 use crate::rules::empty_block::EmptyBlock;
 use crate::rules::Rule;
+use crate::rules::ignored_error::IgnoredError;
 use crate::rules::unreachable_code::UnreachableCode;
 use tree_sitter::Tree;
 
@@ -16,6 +17,7 @@ impl Linter {
                 Box::new(EmptyBlock),
                 Box::new(DeferInLoop),
                 Box::new(UnreachableCode),
+                Box::new(IgnoredError),
             ],
         }
     }

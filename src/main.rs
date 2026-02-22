@@ -6,7 +6,7 @@ mod linter;
 use linter::Linter;
 
 fn main() {
-    let file = "unreachable_test.go".to_string();
+    let file = "ignored_error_test.go".to_string();
 
     let (tree, source) = parser::parse(file.clone());
 

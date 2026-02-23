@@ -1,27 +1,28 @@
-mod parser;
+mod cli;
 mod diagnostics;
-mod rules;
 mod linter;
+mod parser;
+mod rules;
 
+use cli::Args;
 use linter::Linter;
 
 fn main() {
-    let file = "variable_shadowing_test.go".to_string();
+    let args = Args::parse_args();
+
+    let file = args.file.to_string_lossy().to_string();
 
     let (tree, source) = parser::parse(file.clone());
-
     let linter = Linter::new();
-
     let diagnostics = linter.run(&tree, &source, &file);
 
-    for d in diagnostics {
-        println!(
-            "{}:{}:{} [{}] {}",
-            d.file,
-            d.line,
-            d.column,
-            d.rule,
-            d.message
-        );
+    if !diagnostics.is_empty() {
+        for d in diagnostics {
+            println!(
+                "{}:{}:{} [{}] {}",
+                d.file, d.line, d.column, d.rule, d.message
+            );
+        }
     }
 }
+

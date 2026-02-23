@@ -6,6 +6,7 @@ use crate::rules::ignored_error::IgnoredError;
 use crate::rules::imports::ImportRules;
 use crate::rules::unreachable_code::UnreachableCode;
 use crate::rules::unused_variable::UnusedVariable;
+use crate::rules::variable_shadowing::VariableShadowing;
 use tree_sitter::Tree;
 
 pub struct Linter {
@@ -22,6 +23,7 @@ impl Linter {
                 Box::new(IgnoredError),
                 Box::new(UnusedVariable),
                 Box::new(ImportRules),
+                Box::new(VariableShadowing),
             ],
         }
     }

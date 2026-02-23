@@ -6,7 +6,7 @@ mod linter;
 use linter::Linter;
 
 fn main() {
-    let file = "import_test.go".to_string();
+    let file = "variable_shadowing_test.go".to_string();
 
     let (tree, source) = parser::parse(file.clone());
 

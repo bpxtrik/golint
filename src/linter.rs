@@ -1,0 +1,45 @@
+use crate::diagnostics::Diagnostic;
+use crate::rules::defer::DeferInLoop;
+use crate::rules::empty_block::EmptyBlock;
+use crate::rules::Rule;
+use crate::rules::ignored_error::IgnoredError;
+use crate::rules::imports::ImportRules;
+use crate::rules::unreachable_code::UnreachableCode;
+use crate::rules::unused_variable::UnusedVariable;
+use crate::rules::variable_shadowing::VariableShadowing;
+use tree_sitter::Tree;
+
+pub struct Linter {
+    rules: Vec<Box<dyn Rule>>,
+}
+
+impl Linter {
+    pub fn new() -> Self {
+        Self {
+            rules: vec![
+                Box::new(EmptyBlock),
+                Box::new(DeferInLoop),
+                Box::new(UnreachableCode),
+                Box::new(IgnoredError),
+                Box::new(UnusedVariable),
+                Box::new(ImportRules),
+                Box::new(VariableShadowing),
+            ],
+        }
+    }
+
+    pub fn run(
+        &self,
+        tree: &Tree,
+        source: &str,
+        file: &str,
+    ) -> Vec<Diagnostic> {
+        let mut diagnostics = Vec::new();
+
+        for rule in &self.rules {
+            diagnostics.extend(rule.check(tree, source, file));
+        }
+
+        diagnostics
+    }
+}

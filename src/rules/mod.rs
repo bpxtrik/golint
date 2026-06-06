@@ -23,3 +23,4 @@ pub mod variable_shadowing;
 pub mod no_any;
 pub mod generics_usage;
 pub mod mutex_embedding;
+pub mod utility_packages;

@@ -7,6 +7,7 @@ use crate::rules::imports::ImportRules;
 use crate::rules::no_any::NoAny;
 use crate::rules::generics_usage::GenericsUsage;
 use crate::rules::mutex_embedding::MutexEmbedding;
+use crate::rules::utility_packages::UtilityPackages;
 use crate::rules::unreachable_code::UnreachableCode;
 use crate::rules::unused_variable::UnusedVariable;
 use crate::rules::variable_shadowing::VariableShadowing;
@@ -30,6 +31,7 @@ impl Linter {
                 Box::new(NoAny),
                 Box::new(GenericsUsage),
                 Box::new(MutexEmbedding),
+                Box::new(UtilityPackages),
             ],
         }
     }

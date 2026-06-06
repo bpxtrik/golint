@@ -6,6 +6,7 @@ use crate::rules::ignored_error::IgnoredError;
 use crate::rules::imports::ImportRules;
 use crate::rules::no_any::NoAny;
 use crate::rules::generics_usage::GenericsUsage;
+use crate::rules::integer_overflow::IntegerOverflow;
 use crate::rules::mutex_embedding::MutexEmbedding;
 use crate::rules::package_collision::PackageCollision;
 use crate::rules::utility_packages::UtilityPackages;
@@ -34,6 +35,7 @@ impl Linter {
                 Box::new(MutexEmbedding),
                 Box::new(UtilityPackages),
                 Box::new(PackageCollision),
+                Box::new(IntegerOverflow),
             ],
         }
     }

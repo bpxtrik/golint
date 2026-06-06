@@ -25,3 +25,4 @@ pub mod generics_usage;
 pub mod mutex_embedding;
 pub mod utility_packages;
 pub mod package_collision;
+pub mod integer_overflow;

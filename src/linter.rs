@@ -4,6 +4,8 @@ use crate::rules::empty_block::EmptyBlock;
 use crate::rules::Rule;
 use crate::rules::ignored_error::IgnoredError;
 use crate::rules::imports::ImportRules;
+use crate::rules::no_any::NoAny;
+use crate::rules::generics_usage::GenericsUsage;
 use crate::rules::unreachable_code::UnreachableCode;
 use crate::rules::unused_variable::UnusedVariable;
 use crate::rules::variable_shadowing::VariableShadowing;
@@ -24,6 +26,8 @@ impl Linter {
                 Box::new(UnusedVariable),
                 Box::new(ImportRules),
                 Box::new(VariableShadowing),
+                Box::new(NoAny),
+                Box::new(GenericsUsage),
             ],
         }
     }

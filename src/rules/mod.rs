@@ -20,3 +20,5 @@ pub mod ignored_error;
 pub mod unused_variable;
 pub mod imports;
 pub mod variable_shadowing;
+pub mod no_any;
+pub mod generics_usage;

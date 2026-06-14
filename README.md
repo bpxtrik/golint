@@ -2,11 +2,11 @@
 
 ## 1. About the Project
 
-This project aims to design and implement a linter for the Go programming language. The linter is implemented in Rust and uses Tree-sitter as its parsing backend. Its primary purpose is to detect common programming mistakes and bad practices in Go source code, with a particular focus (in the thesis work) on rules derived from the book _100 Go Mistakes and How to Avoid Them_ by Teiva Harsanyi.
+This project designs and implements a linter for the Go programming language. The linter is written in Rust and uses Tree-sitter as its parsing backend. Its primary purpose is to detect common programming mistakes and bad practices in Go source code, with a particular focus on rules derived from the book _100 Go Mistakes and How to Avoid Them_ by Teiva Harsanyi.
 
 Unlike compiler-based analyzers that rely on language-specific ASTs and type-checking infrastructure, this project performs analysis on a concrete syntax tree (CST). This design choice allows the linter to remain decoupled from the Go compiler toolchain while still providing precise diagnostics and source-level feedback.
 
-The project is structured as a standalone command-line tool that processes one or more Go source files and reports detected issues in a human-readable format. The implementation emphasizes modular rule design, extensibility, and clarity of analysis.
+The project is structured as a standalone command-line tool that processes a Go source file and reports detected issues in a human-readable format. The implementation emphasizes modular rule design, extensibility, and clarity of analysis.
 
 ---
 
@@ -16,7 +16,7 @@ The linter follows a multi-stage static analysis pipeline:
 
 ### 2.1 Input Processing
 
-The tool accepts one or more Go source files or directories as input via a command-line interface. Files are read as plain text and passed to the parsing stage.
+The tool accepts a Go source file as input via the command-line interface. The file is read as plain text and passed to the parsing stage.
 
 ### 2.2 Parsing
 
@@ -52,26 +52,40 @@ Go source code → Tree-sitter parsing → Concrete syntax tree → Rule-based a
 
 ---
 
-## 3. Linting Rules
+## 3. CLI
 
-The initial version of the linter focuses on a core set of widely accepted and commonly implemented linting rules.
+```
+golint <FILE>
+```
 
-### Planned Rules
+**Example:**
 
-`Unused Variables`  
+```
+$ golint main.go
+main.go:12:5 [variable_shadowing] Variable `err` shadows variable from outer scope
+main.go:27:3 [ignored_error] Error value assigned to blank identifier
+```
+
+---
+
+## 4. Linting Rules
+
+### General Rules
+
+`Unused Variables`
 Detects variables that are declared but never referenced within their scope.
 
 `Ignored Error Values`
 Reports function calls that return an error value which is neither assigned nor checked.
 
 `Variable Shadowing`
-Detects redeclarations of variables in inner scopes that shadow variables from outer scopes, with particular emphasis on error variables.
+Detects redeclarations of variables in inner scopes that shadow variables from outer scopes.
 
 `Defer Statements Inside Loops`
-Warns when `defer` statements are used inside loops, which can lead to delayed resource release and unintended behavior.
+Warns when `defer` statements are used inside loops, which delays resource release until the surrounding function returns rather than the end of the loop iteration.
 
-`Duplicate Imports/Unused Imports`
-Detects and reports duplicate or unused imports.
+`Unused and Duplicate Imports`
+Detects and reports duplicate or unused import declarations.
 
 `Unreachable Code`
 Detects statements that appear after control-flow terminating statements such as `return` or `panic`.
@@ -79,63 +93,56 @@ Detects statements that appear after control-flow terminating statements such as
 `Empty Code Blocks`
 Reports empty blocks in constructs such as `if`, `for`, or `switch` statements.
 
-### Implementation Notes
-
-Each rule is implemented independently and operates directly on the concrete syntax tree or on lightweight contextual structures derived from it.
-
 ---
 
-## 4. CLI Tool
+## 5. Book Rules
 
-The linting will primarily be done via CLI.
+The thesis extension of this project focuses on rules derived from _100 Go Mistakes and How to Avoid Them_ by Teiva Harsanyi. The rationale for selecting or eliminating each rule is documented in `RULE-SELECTION-PROCESS.md`.
 
-**CLI syntax to be defined later.**
+- **#1 Unintended variable shadowing**
+  Detects variables redeclared with `:=` in an inner scope that shadow a variable from an outer scope, which compiles cleanly but can produce nil-related runtime errors.
 
----
+- **#8 `any` says nothing**
+  Flags functions that accept or return `any`, which bypasses static type checking in a language specifically designed for it.
 
-## 5. Expanding for Thesis Work
+- **#9 Being confused about when to use generics**
+  Warns when a generic type parameter is constrained to a single method call, suggesting that a concrete type would be clearer and more direct.
 
-The thesis extension of this project will focus on rules and mistakes from the popular book _100 Go Mistakes and How to Avoid Them_ by Teiva Harsanyi.
+- **#10 Not being aware of the possible problems with type embedding**
+  Flags embedded mutexes in structs, which unintentionally expose `Lock`/`Unlock` as part of the public API.
 
-The following rules will be designed and implemented from the book:
+- **#13 Creating utility packages**
+  Warns about package names that convey no information about their contents — `utils`, `common`, `shared`, `helpers`, etc.
 
-- `#1 Unintended variable shadowing`  
-  Focuses on preventing variable shadowing, especially when redeclaring variable with the short assignment operator (:=). Which leads to compiled code, but variables are nil
+- **#14 Ignoring package name collisions**
+  Detects variable or parameter declarations whose name matches an imported package name, making that package inaccessible in the enclosing scope.
 
-- `#8 any says nothing`  
-  any similarly to TypeScript allows to skip static type checking, which is for a statically typed language really bad. Functions that accept/return any data should be refactored into concrete type implementation.
+- **#18 Neglecting integer overflows**
+  Detects constant assignments and declarations where a literal value exceeds the range of the declared integer type.
 
-- `#9 Being confused about when to use generics`  
-  Implementation will focus on one use case, that is when calling a method of the type argument, meaning the linter will warn to swap out generic to a concrete type argument.
+- **#21 Inefficient slice initialization**
+  Flags `make([]T, 0)` without a capacity argument when the slice is immediately appended to in a loop, causing unnecessary reallocations.
 
-- `#10 Not being aware of the possible problem with type embedding`  
-  Will warn about specific use case - when a mutex is embedded - to avoid mutex accessibility from the client
+- **#22 Being confused about nil vs. empty slices**
+  Flags `[]T{}` initializations and recommends `var s []T` instead, unless a non-nil empty slice is explicitly required.
 
-- `#13 Creating utility packages`  
-  Warns about commonly used package names that does not give information about the code they contain - utils, shared, common, etc.
+- **#23 Not properly checking if a slice is empty**
+  Flags `s == nil` comparisons on known slice variables and recommends `len(s) == 0`, which handles both nil and empty slices correctly.
 
-- `#14 Ignoring package name collisions`  
-  Prevent any type of package name collision with variable name (in any scope)
+- **#24 Not making slice copies correctly**
+  Detects `copy(dst, src)` calls where the destination slice has zero length (nil or `make([]T, 0)`), which means no elements are actually copied.
 
-- `#18 Neglecting integer overflows`  
-  Tries to find and warn about potential integer overflows from source code
+- **#25 Unexpected side effects using slice append**
+  Flags `append(s[low:high], ...)` where the two-index subslice may share the original backing array, causing silent mutations to the parent slice.
 
-- `#21 Inefficient slice initilization`  
-  Enforces to provide length and capacity at slice initilization
+- **#30 Ignoring the fact that elements are copied in range loops**
+  Flags field assignments on the value variable of a range loop (`v.Field = x`), which modifies only a copy of the element and has no effect on the original slice.
 
-- `#22 Being confused about nil vs. empty slices`  
-  Will recommend to change []string{} to []string initilization
+- **#32 Ignoring the impact of using pointer elements in range loops**
+  Flags `&v` inside a range loop body where `v` is the loop value variable. The variable has a single fixed address throughout the loop, so all stored pointers end up referencing the same (last) element.
 
-- `#23 Not properly chekcing if a slice is empty`  
-  Instead of slice != nil it recommends to use len(slice) == 0
-
-- `#24 Not making slice copies correctly`  
-  Aligns with rule 21, will check whether the destination slice has atleast the length of source slice during copying
-
-- `#25 Unexpected side effect using slice append`  
-  Since, multiple variables can modify the same backed array in the slice's internal implementation, it will try to prevent this to avoid runtime errors. Will try to make it similarly to Rust's ownership implementation (multiple variables cant have ownership of the same slice)
-
-NOTE: Explanation of rule selection/elimination is explained in the RULE-SELECTION-PROCESS.md
+- **#36 + #37 String byte vs rune confusion**
+  Combines two related mistakes: `len(s)` on a byte-converted string returns the number of bytes, not the number of Unicode characters (runes); and using `s[i]` inside a `for i := range s` loop yields a byte, not a rune. The linter flags both patterns and suggests `utf8.RuneCountInString` and the range value variable respectively.
 
 ---
 

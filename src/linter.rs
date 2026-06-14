@@ -7,7 +7,11 @@ use crate::rules::imports::ImportRules;
 use crate::rules::no_any::NoAny;
 use crate::rules::generics_usage::GenericsUsage;
 use crate::rules::integer_overflow::IntegerOverflow;
+use crate::rules::nil_empty_slice::NilEmptySlice;
 use crate::rules::slice_initialization::SliceInitialization;
+use crate::rules::slice_empty_check::SliceEmptyCheck;
+use crate::rules::slice_copy::SliceCopy;
+use crate::rules::slice_append_side_effect::SliceAppendSideEffect;
 use crate::rules::mutex_embedding::MutexEmbedding;
 use crate::rules::package_collision::PackageCollision;
 use crate::rules::utility_packages::UtilityPackages;
@@ -38,6 +42,10 @@ impl Linter {
                 Box::new(PackageCollision),
                 Box::new(IntegerOverflow),
                 Box::new(SliceInitialization),
+                Box::new(NilEmptySlice),
+                Box::new(SliceEmptyCheck),
+                Box::new(SliceCopy),
+                Box::new(SliceAppendSideEffect),
             ],
         }
     }

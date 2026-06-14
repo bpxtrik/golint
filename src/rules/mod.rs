@@ -32,3 +32,5 @@ pub mod slice_empty_check;
 pub mod slice_copy;
 pub mod slice_append_side_effect;
 pub mod range_copy_modification;
+pub mod range_pointer_capture;
+pub mod string_rune;

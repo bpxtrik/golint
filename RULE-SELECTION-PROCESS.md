@@ -106,3 +106,11 @@ Since slices can share a backed array, changing one slice can result in unexpect
 
 In Go, range loop variables are copies of the original elements. Assigning to a field of the value variable (e.g., `for _, v := range slice { v.Field = x }`) modifies only the copy and has no effect on the original slice element. The linter will detect assignments to fields of range value variables and suggest using an index-based loop instead.
 
+## #36 + #37 String byte vs rune confusion **(SELECTED)**
+
+`len(s)` on a string returns bytes, not Unicode characters (runes). This is misleading when the string was constructed from arbitrary bytes via `string(someBytes)`, since the caller likely expects a character count. Similarly, iterating with `for i := range s` and indexing `s[i]` returns the byte at position i, not the rune — multi-byte characters like `ê` will be split. The linter detects `len` on byte-converted strings and `s[i]` access inside index-only range loops over known string variables.
+
+## #32 Ignoring the impact of using pointer elements in range loops **(SELECTED)**
+
+The range loop variable has a single fixed address for the entire duration of the loop. Taking the address of the loop variable (`&v`) and storing it causes every stored pointer to reference the same memory location, which ends up holding the last element's value after the loop finishes. The linter will detect `&loopVar` inside range loop bodies and suggest creating a local copy or using the slice index instead.
+

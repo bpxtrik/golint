@@ -12,6 +12,7 @@ use crate::rules::slice_initialization::SliceInitialization;
 use crate::rules::slice_empty_check::SliceEmptyCheck;
 use crate::rules::slice_copy::SliceCopy;
 use crate::rules::slice_append_side_effect::SliceAppendSideEffect;
+use crate::rules::range_copy_modification::RangeCopyModification;
 use crate::rules::mutex_embedding::MutexEmbedding;
 use crate::rules::package_collision::PackageCollision;
 use crate::rules::utility_packages::UtilityPackages;
@@ -46,6 +47,7 @@ impl Linter {
                 Box::new(SliceEmptyCheck),
                 Box::new(SliceCopy),
                 Box::new(SliceAppendSideEffect),
+                Box::new(RangeCopyModification),
             ],
         }
     }

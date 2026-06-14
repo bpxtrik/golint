@@ -102,3 +102,7 @@ Using the built in copy function can produce runtime bugs, if the destination sl
 
 Since slices can share a backed array, changing one slice can result in unexpected change in another slice, which can also be hard to detect. This is what rust solved by not allowing shared mutable ownership. 
 
+## #30 Ignoring the fact that elements are copied in range loops **(SELECTED)**
+
+In Go, range loop variables are copies of the original elements. Assigning to a field of the value variable (e.g., `for _, v := range slice { v.Field = x }`) modifies only the copy and has no effect on the original slice element. The linter will detect assignments to fields of range value variables and suggest using an index-based loop instead.
+

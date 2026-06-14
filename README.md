@@ -52,7 +52,39 @@ Go source code → Tree-sitter parsing → Concrete syntax tree → Rule-based a
 
 ---
 
-## 3. CLI
+## 3. Installation
+
+### Prerequisites
+
+- [Rust](https://www.rust-lang.org/tools/install) (includes `cargo`) — 1.80 or newer recommended
+
+### Install from source
+
+```bash
+git clone <repository-url>
+cd golint
+cargo install --path .
+```
+
+This compiles a release build and places the `golint` binary in `~/.cargo/bin/`, which is added to `PATH` automatically by the Rust installer.
+
+### Verify the installation
+
+```bash
+golint --version
+```
+
+### Updating after code changes
+
+Re-run the same command from the project directory:
+
+```bash
+cargo install --path .
+```
+
+---
+
+## 4. CLI
 
 ```
 golint <FILE>
@@ -68,7 +100,7 @@ main.go:27:3 [ignored_error] Error value assigned to blank identifier
 
 ---
 
-## 4. Linting Rules
+## 5. Linting Rules
 
 ### General Rules
 
@@ -95,7 +127,7 @@ Reports empty blocks in constructs such as `if`, `for`, or `switch` statements.
 
 ---
 
-## 5. Book Rules
+## 6. Book Rules
 
 The thesis extension of this project focuses on rules derived from _100 Go Mistakes and How to Avoid Them_ by Teiva Harsanyi. The rationale for selecting or eliminating each rule is documented in `RULE-SELECTION-PROCESS.md`.
 
@@ -146,7 +178,7 @@ The thesis extension of this project focuses on rules derived from _100 Go Mista
 
 ---
 
-## References
+## 7. References
 
 - [Tree-sitter](https://github.com/tree-sitter/tree-sitter)
 - Harsanyi, T. (2022). _100 Go Mistakes and How to Avoid Them_. Manning Publications.
